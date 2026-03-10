@@ -4,6 +4,7 @@ import HomePage from "./screens/Home";
 import Meals from "./screens/Meals";
 import { SafeAreaView } from "react-native-safe-area-context";
 import './global.css';
+import MealsDetails from "screens/MealDetails";
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState("login");
@@ -16,7 +17,8 @@ export default function App() {
       ) : (
         <HomePage onNavigate={() => setCurrentScreen("login")} />
       )} */}
-      <Meals/>
+      {/* <Meals/> */}
+      <MealsDetails/>
       </SafeAreaView>
     </>
   );

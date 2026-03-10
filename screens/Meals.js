@@ -1,4 +1,4 @@
-import { View, TextInput, StyleSheet, Text, FlatList, ScrollView, Image, StatusBar} from "react-native";
+import { View, TextInput, StyleSheet, Text, FlatList, ScrollView, Image, StatusBar, ActivityIndicator} from "react-native";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import MealsCard from "../components/mealCard";
@@ -7,23 +7,27 @@ import MealsCard from "../components/mealCard";
 export default function Meals() {
 
     const [meals, setMeals] = useState([]);
-
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(false);
     async function getMeals() {
     try {
+        setLoading(true);
         const response = await axios.get(
-          "https://www.themealdb.com/api/json/v1/1/search.php?f=c"
+          `https://www.themealdb.com/api/json/v1/1/search.php?s=${search}`
         );
 
-        setMeals(response.data.meals);
+        setMeals(response.data.meals || []);
 
     } catch (error) {
         console.log(error);
+    } finally {
+        setLoading(false);
     }
 }
 
     useEffect(() => {
         getMeals();
-    }, []);
+    }, [search]);
     return <>
         <View
             style={{
@@ -39,20 +43,28 @@ export default function Meals() {
             <TextInput
                 style={[styles.SearchTextInput, { padding: 16 }]}
                 placeholder="Search pizza, burger, etc"
+                onChangeText={(text) => setSearch(text)}
+                value={search}
             />
             {/* <ScrollView> */}
                     {/* {meals.map((meal) =>
                    <MealsCard key={meal.idMeal} meal={meal}/>
                     )} */}
 
-                    <FlatList
-                    // showsVerticalScrollIndicator={false}
-                    data={meals}
-                    renderItem={({item})=>{ return <MealsCard meal={item}/>}}
-                    keyExtractor={(item) => item.idMeal}
-                    onEndReached={()=>{}}
-                    numColumns={2}
-                    />
+                    {loading ? (
+                        <ActivityIndicator size="large" color="#F58D1D" style={{ flex: 1, justifyContent: 'center' }} />
+                    ) : meals.length === 0 && search !== "" ? (
+                        <Text style={{ textAlign: 'center', fontSize: 18, marginTop: 20 }}>No meal with this name</Text>
+                    ) : (
+                        <FlatList
+                        // showsVerticalScrollIndicator={false}
+                        data={meals}
+                        renderItem={({item})=>{ return <MealsCard meal={item}/>}}
+                        keyExtractor={(item) => item.idMeal}
+                        onEndReached={()=>{}}
+                        numColumns={2}
+                        />
+                    )}
             {/* </ScrollView> */}
         </View>
     </>
